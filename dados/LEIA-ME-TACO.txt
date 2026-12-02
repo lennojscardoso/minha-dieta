@@ -1,0 +1,11 @@
+taco.csv — Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada
+e ampliada, NEPA/UNICAMP, 2011. "É permitida a reprodução parcial ou total desta
+obra, desde que citada a fonte."
+
+Valores por 100 g da parte comestível: kcal, proteína, carboidrato, gordura,
+fibra (g) e sódio (mg). Campos vazios = sem dado na TACO (não foram preenchidos
+com estimativas).
+
+Arquivo gerado a partir da versão em CSV do projeto taco-api
+(github.com/raulfdm/taco-api, licença MIT), arquivos food.csv, categories.csv
+e nutrients.csv, mantendo apenas as colunas usadas pelo servidor.

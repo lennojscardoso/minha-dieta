@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>minha-dieta — conector MCP para alimentação saudável</title>
+<style>
+  :root{
+    --tinta:#2a1f17; --tinta2:#3b4a60; --suave:#6b7a90; --linha:#d9e0ea;
+    --papel:#ffffff; --fundo:#e9edf3; --azul:#c2571a; --azul-claro:#fbeee5;
+    --ok:#0b7a5a; --ok-claro:#e2f3ec; --alerta:#c98a06; --alerta-claro:#fdf3dc;
+    --falha:#c73b3b; --falha-claro:#fbe6e6;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--fundo);color:var(--tinta);font-family:var(--sans);font-size:10.5pt;line-height:1.5}
+  .pagina{width:210mm;height:297mm;margin:12mm auto;background:var(--papel);padding:18mm 18mm 16mm;position:relative;overflow:hidden;box-shadow:0 2px 14px rgba(15,27,45,.12);display:flex;flex-direction:column}
+  .rodape{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--suave);border-top:1px solid var(--linha);padding-top:3mm;font-family:var(--mono)}
+  .secao{font-family:var(--mono);font-size:8.5pt;letter-spacing:.12em;text-transform:uppercase;color:var(--azul);margin:0 0 3mm}
+  h1{font-size:34pt;line-height:1.05;margin:0 0 5mm;letter-spacing:-.02em}
+  h2{font-size:21pt;line-height:1.15;margin:0 0 6mm;letter-spacing:-.01em}
+  h3{font-size:11.5pt;margin:0 0 2mm}
+  p{margin:0 0 3.5mm}
+  .lead{font-size:12.5pt;color:var(--tinta2);max-width:150mm}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  code{background:var(--azul-claro);padding:.5px 4px;border-radius:3px}
+  table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:0 0 4mm}
+  th{text-align:left;font-weight:600;color:var(--tinta2);border-bottom:1.5px solid var(--tinta);padding:2mm 2.5mm}
+  td{border-bottom:1px solid var(--linha);padding:2mm 2.5mm;vertical-align:top}
+  .grade2{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+  .grade3{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+  .cartao{border:1px solid var(--linha);border-radius:3mm;padding:5mm}
+  .cartao p:last-child{margin:0}
+  .selo{display:inline-block;font-family:var(--mono);font-size:8pt;padding:.6mm 2mm;border-radius:2mm;font-weight:600}
+  .s-ok{background:var(--ok-claro);color:var(--ok)} .s-al{background:var(--alerta-claro);color:#8a5d00} .s-fa{background:var(--falha-claro);color:var(--falha)} .s-az{background:var(--azul-claro);color:var(--azul)}
+  .citacao{border-left:3px solid var(--azul);padding:1mm 0 1mm 5mm;color:var(--tinta2);font-size:11pt;margin:0 0 5mm}
+  ul.limpa{list-style:none;padding:0;margin:0}
+  ul.limpa li{padding:1.6mm 0 1.6mm 6mm;position:relative;border-bottom:1px dashed var(--linha)}
+  ul.limpa li:last-child{border-bottom:0}
+  ul.limpa li::before{content:"";position:absolute;left:0;top:3.4mm;width:2.4mm;height:2.4mm;border-radius:50%;background:var(--azul)}
+
+  /* capa */
+  .capa{background:var(--tinta);color:#fff}
+  .capa .rodape{color:#bba591;border-color:#5a4333}
+  .capa .secao{color:#f2a46f}
+  .capa .lead{color:#ecdccd}
+  .sinal{display:flex;gap:2.2mm;align-items:flex-end;height:22mm;margin:0 0 10mm}
+  .sinal span{width:6mm;background:#7fb0ff;border-radius:1mm}
+  .objetivo{background:#3b2c21;border:1px solid #5a4333;border-radius:3mm;padding:6mm 7mm;margin-top:10mm}
+  .objetivo .secao{margin-bottom:2mm}
+  .objetivo p{font-size:12pt;margin:0;color:#fff}
+  .numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin-top:auto;margin-bottom:12mm}
+  .numeros div{border-top:1px solid #5a4333;padding-top:3mm}
+  .numeros b{display:block;font-size:26pt;line-height:1;font-family:var(--mono);color:#fff}
+  .numeros small{color:#cbb6a3;font-size:9pt}
+
+  /* chat */
+  .chat{background:#f5f7fa;border-radius:3mm;padding:5mm;font-size:9.5pt}
+  .chat .eu{background:var(--azul);color:#fff;border-radius:3mm 3mm 0 3mm;padding:2.5mm 4mm;margin:0 0 3mm auto;max-width:78%;width:fit-content}
+  .chat .ferr{font-family:var(--mono);font-size:8pt;color:var(--suave);border:1px dashed #b9c4d4;border-radius:2mm;padding:1.5mm 3mm;margin:0 0 3mm;width:fit-content}
+  .chat .ia{background:#fff;border:1px solid var(--linha);border-radius:3mm 3mm 3mm 0;padding:3mm 4mm;max-width:88%}
+
+  .linha-tempo{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;position:relative;margin-bottom:6mm}
+  .linha-tempo .etapa{border-top:3px solid var(--linha);padding-top:3mm}
+  .linha-tempo .etapa.agora{border-color:var(--ok)}
+  .linha-tempo .etapa h3{font-size:10.5pt}
+  .linha-tempo .etapa p{font-size:9pt;color:var(--tinta2);margin:0}
+
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff}
+    .pagina{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+    .pagina:last-child{page-break-after:auto;break-after:auto}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 · CAPA -->
+<section class="pagina capa">
+  <p class="secao">Projeto final · Meu conector, minha vida</p>
+  <svg viewBox="0 0 120 120" width="34mm" aria-hidden="true" style="margin:4mm 0 8mm">
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#5a4333" stroke-width="3"/>
+    <path d="M60 60 L60 10 A50 50 0 0 1 110 60 Z" fill="#7cb87a"/>
+    <path d="M60 60 L110 60 A50 50 0 0 1 60 110 Z" fill="#f2a46f"/>
+    <path d="M60 60 L60 110 A50 50 0 0 1 10 60 Z" fill="#e8d6a8"/>
+    <path d="M60 60 L10 60 A50 50 0 0 1 60 10 Z" fill="#a0603a"/>
+  </svg>
+  <h1>minha-dieta</h1>
+  <p class="lead">Um servidor MCP local, em Python, que dá ao Claude a tabela brasileira de alimentos e um diário só meu: <em>quanto devo comer, quanto já comi hoje e o que cabe no jantar?</em></p>
+
+  <div class="objetivo">
+    <p class="secao">Objetivo</p>
+    <p>Apoiar uma alimentação mais saudável com números confiáveis. O servidor calcula uma meta diária com limites seguros, registra as refeições em conversa e sugere pratos com comida brasileira que cabem no saldo do dia, sem anúncios e sem mandar meus dados para ninguém.</p>
+  </div>
+
+  <div class="numeros">
+    <div><b>~590</b><small>alimentos da tabela TACO (Unicamp)</small></div>
+    <div><b>7</b><small>ferramentas MCP</small></div>
+    <div><b>0</b><small>acessos à internet</small></div>
+  </div>
+  <div class="rodape"><span>Módulo Ambiente Claude · Autor: Lenno Cardoso</span><span>1 / 7</span></div>
+</section>
+
+<!-- 2 · PROBLEMA -->
+<section class="pagina">
+  <p class="secao">O problema</p>
+  <h2>Querer comer melhor é fácil. Saber o quanto, nem tanto</h2>
+  <p class="lead">Estou entrando numa fase de alimentação saudável. Logo na primeira semana apareceram as perguntas que todo mundo tem e quase ninguém sabe responder com números.</p>
+
+  <div class="grade2" style="margin-top:4mm">
+    <div class="cartao">
+      <h3>1. Quanto eu devo comer?</h3>
+      <p>Cada site dá um número. Uns prometem resultado rápido com dietas de 800 kcal, que fazem mal e não se sustentam.</p>
+    </div>
+    <div class="cartao">
+      <h3>2. Anotar é chato</h3>
+      <p>Os apps de dieta pedem cadastro, mostram anúncios e trazem alimentos importados. Achar “feijão carioca cozido” vira uma caça ao tesouro.</p>
+    </div>
+    <div class="cartao">
+      <h3>3. O que cabe no jantar?</h3>
+      <p>Às 19h, depois de um almoço reforçado, não sei o que ainda posso comer, nem em que quantidade.</p>
+    </div>
+    <div class="cartao">
+      <h3>4. Meus dados são meus</h3>
+      <p>Peso, medidas e o que como todo dia são dados pessoais. Não quero que virem perfil de marketing.</p>
+    </div>
+  </div>
+
+  <p class="citacao" style="margin-top:8mm">O problema não é falta de informação: é ter <strong>uma meta segura</strong>, um <strong>registro sem esforço</strong> e uma <strong>sugestão concreta</strong> na hora de montar o prato.</p>
+
+  <table>
+    <thead><tr><th>Momento</th><th>Hoje</th><th>Com o minha-dieta</th></tr></thead>
+    <tbody>
+      <tr><td>Definir a meta</td><td>Número de um site qualquer</td><td>Fórmula de Mifflin-St Jeor, com déficit moderado e piso mínimo</td></tr>
+      <tr><td>Depois do almoço</td><td>“Acho que comi muito”</td><td>“853 kcal, 40% da meta; faltam 72 g de proteína”</td></tr>
+      <tr><td>Hora do jantar</td><td>Abrir a geladeira e improvisar</td><td>3 pratos com gramas que cabem no saldo</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.5pt;color:var(--suave)">Números da execução real de 01/12/2026 (perfil de exemplo), registrada em <code>prompts.md</code>.</p>
+  <div class="rodape"><span>minha-dieta · problema</span><span>2 / 7</span></div>
+</section>
+
+<!-- 3 · NECESSIDADE -->
+<section class="pagina">
+  <p class="secao">A necessidade · por que vale a pena</p>
+  <h2>Um nutricionista de bolso que só usa dados verificáveis</h2>
+  <p class="lead">Em vez de um app a mais, uso o Claude, com quem já converso. Eu digo “comi um pão francês e dois ovos”, e ele registra com os valores da TACO. Pergunto o que jantar, e ele responde com o que cabe na minha meta.</p>
+
+  <table style="margin-top:3mm">
+    <thead><tr><th style="width:24%"></th><th>App de dieta comum</th><th>minha-dieta</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Alimentos</strong></td><td>Base genérica, muitos itens importados</td><td>TACO: arroz, feijão, mandioca, frutas brasileiras</td></tr>
+      <tr><td><strong>Registrar</strong></td><td>Buscar, rolar, tocar, ajustar porção</td><td>Uma frase em português</td></tr>
+      <tr><td><strong>Meta</strong></td><td>Às vezes agressiva, para “resultados rápidos”</td><td>Déficit de no máximo 15% e piso de segurança, garantidos no código</td></tr>
+      <tr><td><strong>Sugestões</strong></td><td>Receitas prontas, nem sempre do meu gosto</td><td>Pratos montados para o saldo do dia, evitando o que eu não como</td></tr>
+      <tr><td><strong>Privacidade</strong></td><td>Dados na nuvem, com anúncios</td><td>Tudo num arquivo no meu computador</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grade3" style="margin-top:6mm">
+    <div class="cartao"><span class="selo s-az">Saúde</span><p style="margin-top:2mm">Uma meta realista, que dá para manter, em vez de uma restrição que termina em desistência.</p></div>
+    <div class="cartao"><span class="selo s-az">Constância</span><p style="margin-top:2mm">Registrar em uma frase reduz o atrito, e quem registra mais consegue acompanhar melhor.</p></div>
+    <div class="cartao"><span class="selo s-az">Confiança</span><p style="margin-top:2mm">Cada número vem da TACO ou de uma fórmula conhecida. O Claude mostra o cálculo em vez de chutar.</p></div>
+  </div>
+
+  <p class="citacao" style="margin-top:8mm">“Até agora você consumiu 853 kcal, 40% da meta. Ainda faltam 1.267 kcal e 72 g de proteína.” Essa frase transforma uma intenção (“comer melhor”) num plano para o resto do dia.</p>
+  <div class="rodape"><span>minha-dieta · necessidade</span><span>3 / 7</span></div>
+</section>
+
+<!-- 4 · COMO FUNCIONA -->
+<section class="pagina">
+  <p class="secao">Como funciona</p>
+  <h2>Meta, registro, saldo e sugestão</h2>
+  <p>O uso diário é um ciclo curto: definir a meta uma vez, anotar as refeições, consultar o saldo e pedir ideias. Uma vez por semana, olhar a média.</p>
+
+  <svg viewBox="0 0 680 170" width="100%" role="img" aria-label="Ciclo de uso: calcular meta, registrar refeição, resumo do dia, sugerir refeição, histórico da semana" style="margin:2mm 0 5mm">
+    <defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3b4a60"/></marker></defs>
+    <g font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="12">
+      <rect x="5" y="40" width="118" height="70" rx="8" fill="#2a1f17"/>
+      <text x="64" y="66" text-anchor="middle" fill="#fff" font-weight="700">1 · Meta</text>
+      <text x="64" y="85" text-anchor="middle" fill="#cbb6a3" font-size="10">calcular_meta</text>
+      <text x="64" y="100" text-anchor="middle" fill="#cbb6a3" font-size="10">(uma vez)</text>
+
+      <rect x="150" y="40" width="118" height="70" rx="8" fill="#fbeee5" stroke="#c2571a"/>
+      <text x="209" y="66" text-anchor="middle" fill="#2a1f17" font-weight="700">2 · Registrar</text>
+      <text x="209" y="85" text-anchor="middle" fill="#3b4a60" font-size="10">registrar_refeicao</text>
+      <text x="209" y="100" text-anchor="middle" fill="#3b4a60" font-size="10">“comi 150 g de arroz”</text>
+
+      <rect x="295" y="40" width="118" height="70" rx="8" fill="#fbeee5" stroke="#c2571a"/>
+      <text x="354" y="66" text-anchor="middle" fill="#2a1f17" font-weight="700">3 · Saldo</text>
+      <text x="354" y="85" text-anchor="middle" fill="#3b4a60" font-size="10">resumo_do_dia</text>
+      <text x="354" y="100" text-anchor="middle" fill="#3b4a60" font-size="10">quanto falta</text>
+
+      <rect x="440" y="40" width="118" height="70" rx="8" fill="#fbeee5" stroke="#c2571a"/>
+      <text x="499" y="66" text-anchor="middle" fill="#2a1f17" font-weight="700">4 · Sugestão</text>
+      <text x="499" y="85" text-anchor="middle" fill="#3b4a60" font-size="10">sugerir_refeicao</text>
+      <text x="499" y="100" text-anchor="middle" fill="#3b4a60" font-size="10">3 pratos com gramas</text>
+
+      <rect x="585" y="40" width="92" height="70" rx="8" fill="#e2f3ec" stroke="#0b7a5a"/>
+      <text x="631" y="66" text-anchor="middle" fill="#0b7a5a" font-weight="700">5 · Semana</text>
+      <text x="631" y="85" text-anchor="middle" fill="#3b4a60" font-size="10">historico_</text>
+      <text x="631" y="100" text-anchor="middle" fill="#3b4a60" font-size="10">semana</text>
+
+      <line x1="123" y1="75" x2="147" y2="75" stroke="#3b4a60" stroke-width="1.4" marker-end="url(#seta)"/>
+      <line x1="268" y1="75" x2="292" y2="75" stroke="#3b4a60" stroke-width="1.4" marker-end="url(#seta)"/>
+      <line x1="413" y1="75" x2="437" y2="75" stroke="#3b4a60" stroke-width="1.4" marker-end="url(#seta)"/>
+      <line x1="558" y1="75" x2="582" y2="75" stroke="#3b4a60" stroke-width="1.4" marker-end="url(#seta)"/>
+      <path d="M499 110 Q499 150 354 150 Q209 150 209 113" fill="none" stroke="#c2571a" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#seta)"/>
+      <text x="354" y="164" text-anchor="middle" fill="#c2571a" font-size="10.5">a cada refeição, ao longo do dia</text>
+      <text x="340" y="22" text-anchor="middle" fill="#6b7a90" font-size="10.5">Tabela TACO (dados/taco.csv) · diário local (dados/minha_dieta.db)</text>
+    </g>
+  </svg>
+
+  <div class="grade2">
+    <div class="chat">
+      <div class="eu">No almoço comi 150 g de arroz integral, 100 g de feijão e 130 g de frango grelhado.</div>
+      <div class="ferr">↳ minha-dieta · registrar_refeicao × 3</div>
+      <div class="ia">Anotado: almoço com <strong>469 kcal</strong> e 50 g de proteína. Hoje você está em 853 kcal, <strong>40% da meta</strong> de 2.120.</div>
+    </div>
+    <div class="chat">
+      <div class="eu">O que eu janto? Não gosto de porco.</div>
+      <div class="ferr">↳ minha-dieta · sugerir_refeicao("jantar", evitar=["porco"])</div>
+      <div class="ia">Opção 1: sardinha assada 120 g, arroz 200 g, feijão-fradinho 60 g e salada, <strong>527 kcal</strong> e 50 g de proteína. (+ 2 opções)</div>
+    </div>
+  </div>
+  <p style="font-size:8.5pt;color:var(--suave);margin-top:3mm">Diálogos resumidos da execução real de 01/12/2026 (perfil de exemplo); perguntas, chamadas e retornos completos em <code>prompts.md</code>.</p>
+  <div class="rodape"><span>minha-dieta · funcionamento</span><span>4 / 7</span></div>
+</section>
+
+<!-- 5 · ASPECTOS TÉCNICOS -->
+<section class="pagina">
+  <p class="secao">Aspectos técnicos</p>
+  <h2>Arquitetura, cálculo e ferramentas</h2>
+
+  <svg viewBox="0 0 680 140" width="100%" role="img" aria-label="Arquitetura: Claude Desktop, stdio, servidor Python, tabela TACO e diário SQLite" style="margin:0 0 4mm">
+    <defs><marker id="s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b4a60"/></marker></defs>
+    <g font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="11.5">
+      <rect x="5" y="10" width="190" height="120" rx="10" fill="#2a1f17"/>
+      <text x="100" y="37" text-anchor="middle" fill="#fff" font-weight="700">Claude Desktop (host)</text>
+      <rect x="25" y="55" width="150" height="52" rx="7" fill="#3b2c21" stroke="#5a4333"/>
+      <text x="100" y="77" text-anchor="middle" fill="#ecdccd">cliente MCP</text>
+      <text x="100" y="94" text-anchor="middle" fill="#bba591" font-size="10">aprova cada ferramenta</text>
+      <line x1="196" y1="70" x2="268" y2="70" stroke="#3b4a60" stroke-width="1.6" marker-end="url(#s2)" marker-start="url(#s2)"/>
+      <text x="232" y="61" text-anchor="middle" fill="#3b4a60" font-size="10" font-family="Menlo,monospace">stdio</text>
+      <rect x="270" y="10" width="200" height="120" rx="10" fill="#fbeee5" stroke="#c2571a"/>
+      <text x="370" y="37" text-anchor="middle" fill="#2a1f17" font-weight="700">minha_dieta_server.py</text>
+      <text x="370" y="57" text-anchor="middle" fill="#3b4a60" font-size="10.5">Python 3.10+ · SDK mcp 2.x</text>
+      <text x="370" y="75" text-anchor="middle" fill="#3b4a60" font-size="10.5">MCPServer · 7 tools</text>
+      <text x="370" y="93" text-anchor="middle" fill="#3b4a60" font-size="10.5">limites de segurança</text>
+      <text x="370" y="111" text-anchor="middle" fill="#3b4a60" font-size="10.5">sem acesso à rede</text>
+      <line x1="471" y1="45" x2="518" y2="45" stroke="#3b4a60" stroke-width="1.4" marker-end="url(#s2)"/>
+      <line x1="471" y1="103" x2="518" y2="103" stroke="#3b4a60" stroke-width="1.4" marker-end="url(#s2)" marker-start="url(#s2)"/>
+      <rect x="520" y="15" width="158" height="58" rx="7" fill="#fff" stroke="#d9e0ea"/>
+      <text x="599" y="37" text-anchor="middle" fill="#2a1f17" font-weight="700">dados/taco.csv</text>
+      <text x="599" y="57" text-anchor="middle" fill="#3b4a60" font-size="9.5">~590 alimentos · só leitura</text>
+      <rect x="520" y="80" width="158" height="50" rx="7" fill="#fff" stroke="#d9e0ea"/>
+      <text x="599" y="100" text-anchor="middle" fill="#2a1f17" font-weight="700">minha_dieta.db</text>
+      <text x="599" y="118" text-anchor="middle" fill="#3b4a60" font-size="9.5">SQLite · perfil + diário</text>
+    </g>
+  </svg>
+
+  <table>
+    <thead><tr><th>Ferramenta</th><th>Parâmetros principais</th><th>Tipo</th></tr></thead>
+    <tbody>
+      <tr><td><code>calcular_meta</code></td><td><code>sexo</code>, <code>idade</code>, <code>peso_kg</code>, <code>altura_cm</code>, <code>atividade</code>, <code>objetivo</code></td><td><span class="selo s-al">salva perfil</span></td></tr>
+      <tr><td><code>buscar_alimento</code></td><td><code>termo</code>, <code>limite</code> 1–30</td><td><span class="selo s-ok">leitura</span></td></tr>
+      <tr><td><code>registrar_refeicao</code></td><td><code>alimento</code> (id ou nome), <code>gramas</code> 1–2000, <code>refeicao</code>, <code>data</code></td><td><span class="selo s-al">grava diário</span></td></tr>
+      <tr><td><code>remover_registro</code></td><td><code>registro_id</code> (um por vez)</td><td><span class="selo s-fa">destrutiva</span></td></tr>
+      <tr><td><code>resumo_do_dia</code></td><td><code>data</code></td><td><span class="selo s-ok">leitura</span></td></tr>
+      <tr><td><code>sugerir_refeicao</code></td><td><code>refeicao</code>, <code>kcal_alvo?</code>, <code>evitar?</code>, <code>variacao</code></td><td><span class="selo s-ok">leitura</span></td></tr>
+      <tr><td><code>historico_semana</code></td><td><code>ate</code></td><td><span class="selo s-ok">leitura</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grade2">
+    <div class="cartao">
+      <h3>Cálculo da meta</h3>
+      <p class="mono" style="font-size:8.6pt;margin:0">TMB = 10·peso + 6,25·altura − 5·idade<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+5 (homem) | −161 (mulher)<br>Gasto = TMB × atividade (1,2 a 1,9)<br>Perder: −15% (máx. 500 kcal)<br>Ganhar: +10% (máx. 300 kcal)<br>Proteína 1,2–1,6 g/kg · gordura 28%</p>
+    </div>
+    <div class="cartao">
+      <h3>Sugestões de prato</h3>
+      <p style="margin:0">Modelos por refeição (almoço = proteína + carboidrato + leguminosa + verdura) com listas de alimentos da TACO. A porção do item ajustável é escalada para bater as calorias-alvo (entre 0,5× e 2×), e a lista de evitar é respeitada. Testes: <code>teste_funcoes.py</code> → 26 ok.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>minha-dieta · aspectos técnicos</span><span>5 / 7</span></div>
+</section>
+
+<!-- 6 · REGRAS TÉCNICAS -->
+<section class="pagina">
+  <p class="secao">Regras técnicas · segurança e permissões</p>
+  <h2>Cuidar da saúde inclui cuidar dos limites</h2>
+  <p class="lead">Calorias são um tema sensível. Pedir ao modelo “não sugira dietas extremas” orienta, mas não impede. Por isso os limites estão no cálculo, e cada um tem teste.</p>
+
+  <table style="margin-top:2mm">
+    <thead><tr><th style="width:28%">Regra</th><th>Como está implementada</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Só adultos</strong></td><td>Idade fora de 18 a 100 anos é recusada, com a orientação de procurar um profissional de saúde.</td></tr>
+      <tr><td><strong>Déficit moderado</strong></td><td>No máximo 15% do gasto, limitado a 500 kcal. “Secar 10 kg” não é um objetivo aceito.</td></tr>
+      <tr><td><strong>Piso mínimo</strong></td><td>A meta nunca fica abaixo de 1.500 kcal (H), 1.200 kcal (M) nem do metabolismo basal.</td></tr>
+      <tr><td><strong>Abaixo do peso</strong></td><td>Com IMC &lt; 18,5, não há déficit: a meta fica na manutenção, com aviso para procurar um profissional.</td></tr>
+      <tr><td><strong>Alerta de média baixa</strong></td><td>Se a média da semana ficar abaixo do piso, o histórico sugere conversar com um nutricionista ou médico.</td></tr>
+      <tr><td><strong>Sem chute</strong></td><td>Alimento ambíguo devolve opções em vez de ser escolhido sozinho. Alimentos sem valor na TACO ficam de fora.</td></tr>
+      <tr><td><strong>Sem internet</strong></td><td>Nenhuma ferramenta acessa a rede. A TACO é um arquivo local, só leitura.</td></tr>
+      <tr><td><strong>Sem SQL ou caminho livre</strong></td><td>Banco fixo e consultas parametrizadas; nenhuma ferramenta recebe caminho de arquivo.</td></tr>
+      <tr><td><strong>Escrita declarada</strong></td><td>4 ferramentas com <code>readOnlyHint=true</code>. Só <code>remover_registro</code> tem <code>destructiveHint=true</code>, e apaga um lançamento por vez. Não há “apagar tudo”.</td></tr>
+      <tr><td><strong>Privacidade</strong></td><td>Peso, medidas e refeições ficam só no meu computador. Nada é impresso em stdout; os logs vão para stderr.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grade2" style="margin-top:2mm">
+    <div class="cartao">
+      <h3>Identidade e permissão</h3>
+      <p style="margin:0">Sem login nem token: o processo roda com as permissões do meu usuário no macOS. O Claude Desktop pede aprovação a cada ferramenta que grava ou apaga.</p>
+    </div>
+    <div class="cartao">
+      <h3>Prova de chamada</h3>
+      <p style="margin:0">“Calculei” sem bloco de ferramenta visível não vale. Cada resposta em <code>prompts.md</code> registra a ferramenta, os argumentos e o retorno observados.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>minha-dieta · regras técnicas</span><span>6 / 7</span></div>
+</section>
+
+<!-- 7 · EVOLUÇÃO -->
+<section class="pagina">
+  <p class="secao">Evolução</p>
+  <h2>Do diário ao planejamento da semana</h2>
+
+  <div class="linha-tempo">
+    <div class="etapa agora"><span class="selo s-ok">v1 · hoje</span><h3 style="margin-top:2mm">Meta, diário e sugestão</h3><p>7 ferramentas, TACO local, limites de segurança, 26 testes e a skill de acompanhamento.</p></div>
+    <div class="etapa"><span class="selo s-az">v1.1</span><h3 style="margin-top:2mm">Meus alimentos</h3><p>Cadastrar receitas e itens de rótulo (whey, pão da padaria) e medidas caseiras (concha, colher) em gramas.</p></div>
+    <div class="etapa"><span class="selo s-az">v2</span><h3 style="margin-top:2mm">Cardápio da semana</h3><p>Montar 7 dias de refeições variadas dentro da meta, com água e fibras no acompanhamento.</p></div>
+    <div class="etapa"><span class="selo s-az">v3</span><h3 style="margin-top:2mm">Lista de compras</h3><p>Gerar a lista do cardápio e cruzar com o vigia-precos para comprar no melhor preço.</p></div>
+  </div>
+
+  <div class="grade2">
+    <div class="cartao">
+      <h3>Limitações conhecidas (v1)</h3>
+      <ul class="limpa">
+        <li>A fórmula é uma estimativa populacional: o gasto real pode variar cerca de 10% para mais ou para menos.</li>
+        <li>A TACO não tem todos os alimentos, e alguns itens estão sem valor na versão usada (ex.: leite fluido).</li>
+        <li>Medidas caseiras (“uma concha”) dependem da estimativa de gramas feita na conversa.</li>
+        <li>As sugestões não conhecem alergias nem gosto além da lista “evitar”.</li>
+        <li>O diário mede calorias, não a qualidade total da alimentação nem a saúde.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <h3>O que aprendi construindo</h3>
+      <ul class="limpa">
+        <li><strong>Segurança é regra de negócio:</strong> o piso calórico vale tanto quanto validar uma entrada.</li>
+        <li><strong>Não escolher por mim:</strong> quando “frango” combina com mais de 30 alimentos, a resposta certa é perguntar.</li>
+        <li><strong>Dado ausente não é zero:</strong> é melhor deixar um alimento de fora do que inventar o valor.</li>
+        <li><strong>Docstring é interface:</strong> o Claude escolhe a ferramenta pela descrição.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="objetivo" style="background:var(--tinta);border:0;margin-top:auto;margin-bottom:12mm">
+    <p class="secao" style="color:#f2a46f">Em uma frase</p>
+    <p>O minha-dieta transforma “quero comer melhor” em números que eu entendo: uma meta segura, um registro em uma frase e uma ideia de prato na hora certa, com dados brasileiros e tudo guardado comigo.</p>
+  </div>
+  <div class="rodape"><span>minha-dieta · evolução</span><span>7 / 7</span></div>
+</section>
+
+</body>
+</html>

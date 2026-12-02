@@ -1,0 +1,8 @@
+# ambiente
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# dados pessoais gerados pelo uso (perfil e diário)
+dados/minha_dieta.db
